@@ -2,50 +2,49 @@ name: CI/CD Pipeline
 
 on:
   push:
-    branches: [ "main" ]
+    branches: ["main"]
 
 jobs:
   build-and-push:
     runs-on: ubuntu-latest
     steps:
-    - uses: actions/checkout@v3
+      - uses: actions/checkout@v3
 
-    - name: Build Cart image
-      run: |
-        docker build -t ${{ secrets.DOCKER_USERNAME }}/cart-service:${{ github.sha }} ./cart
-        echo "${{ secrets.DOCKER_PASSWORD }}" | docker login -u ${{ secrets.DOCKER_USERNAME }} --password-stdin
-        docker push ${{ secrets.DOCKER_USERNAME }}/cart-service:${{ github.sha }}
+      - name: Build Cart image
+        run: |
+          docker build -t ${{ secrets.DOCKER_USERNAME }}/cart-service:${{ github.sha }} ./cart
+          echo "${{ secrets.DOCKER_PASSWORD }}" | docker login -u ${{ secrets.DOCKER_USERNAME }} --password-stdin
+          docker push ${{ secrets.DOCKER_USERNAME }}/cart-service:${{ github.sha }}
 
-    - name: Build Catalog image
-      run: |
-        docker build -t ${{ secrets.DOCKER_USERNAME }}/product-catalog:${{ github.sha }} ./catalog
-        echo "${{ secrets.DOCKER_PASSWORD }}" | docker login -u ${{ secrets.DOCKER_USERNAME }} --password-stdin
-        docker push ${{ secrets.DOCKER_USERNAME }}/product-catalog:${{ github.sha }}
+      - name: Build Catalog image
+        run: |
+          docker build -t ${{ secrets.DOCKER_USERNAME }}/product-catalog:${{ github.sha }} ./catalog
+          echo "${{ secrets.DOCKER_PASSWORD }}" | docker login -u ${{ secrets.DOCKER_USERNAME }} --password-stdin
+          docker push ${{ secrets.DOCKER_USERNAME }}/product-catalog:${{ github.sha }}
 
-    - name: Build Checkout image
-      run: |
-        docker build -t ${{ secrets.DOCKER_USERNAME }}/checkout-service:${{ github.sha }} ./checkout
-        echo "${{ secrets.DOCKER_PASSWORD }}" | docker login -u ${{ secrets.DOCKER_USERNAME }} --password-stdin
-        docker push ${{ secrets.DOCKER_USERNAME }}/checkout-service:${{ github.sha }}
+      - name: Build Checkout image
+        run: |
+          docker build -t ${{ secrets.DOCKER_USERNAME }}/checkout-service:${{ github.sha }} ./checkout
+          echo "${{ secrets.DOCKER_PASSWORD }}" | docker login -u ${{ secrets.DOCKER_USERNAME }} --password-stdin
+          docker push ${{ secrets.DOCKER_USERNAME }}/checkout-service:${{ github.sha }}
 
   deploy:
-    runs-on: ubuntu-latest
+    runs-on: self-hosted   # use your VM runner
     needs: build-and-push
     steps:
-    - uses: actions/checkout@v3
+      - uses: actions/checkout@v3
 
-    - name: Set up kubectl
-      uses: azure/setup-kubectl@v3
-      with:
-        version: 'v1.35.1'
+      - name: Set up kubeconfig
+        run: |
+          mkdir -p $HOME/.kube
+          echo "${{ secrets.KUBECONFIG }}" > $HOME/.kube/config
 
-    - name: Deploy to Kubernetes
-      run: |
-        kubectl apply -f cart/cart-deployment.yaml
-        kubectl apply -f catalog/deployment-catalog.yaml
-        kubectl apply -f catalog/service-catalog.yaml
-        kubectl apply -f checkout/checkout-deployment.yaml
-        kubectl apply -f ingress.yaml
-        kubectl apply -f postgres.yaml
-        kubectl apply -f redis-deployment.yaml
-
+      - name: Deploy to Kubernetes
+        run: |
+          kubectl apply -f cart/cart-deployment.yaml
+          kubectl apply -f catalog/deployment-catalog.yaml
+          kubectl apply -f catalog/service-catalog.yaml
+          kubectl apply -f checkout/checkout-deployment.yaml
+          kubectl apply -f ingress.yaml
+          kubectl apply -f postgres.yaml
+          kubectl apply -f redis-deployment.yaml
