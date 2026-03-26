@@ -10,7 +10,10 @@ __pycache__/
 venv/
 .env
 
-# Docker
+# Docker build artifacts
+**/target/
+**/build/
+**/dist/
 *.tar
 *.log
 
@@ -28,7 +31,13 @@ venv/
 .DS_Store
 Thumbs.db
 
-# GitHub Actions
-# (keep workflows, but ignore local test files)
-.github/*.log
+# Node / JS (if ever used)
+node_modules/
 
+# Postgres / Redis data directories (never commit DB data!)
+postgres-data/
+redis-data/
+
+# GitHub Actions
+.github/*.log
+actions-runner/
