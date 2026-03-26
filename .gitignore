@@ -1,0 +1,34 @@
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+*.db
+*.sqlite3
+
+# Virtual environments
+venv/
+.env
+
+# Docker
+*.tar
+*.log
+
+# Kubernetes
+*.yaml~
+*.yml~
+.kube/
+.kubeconfig
+
+# OS / Editor files
+*.swp
+*.swo
+*.bak
+*.tmp
+.DS_Store
+Thumbs.db
+
+# GitHub Actions
+# (keep workflows, but ignore local test files)
+.github/*.log
+
